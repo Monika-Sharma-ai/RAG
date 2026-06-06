@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hour 3: Advanced Techniques - Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .quiz-content {
+            padding: 40px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question {
+            display: none;
+        }
+
+        .question.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-title {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f5f5f5;
+        }
+
+        .option input {
+            cursor: pointer;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+
+        .option.correct {
+            border-color: #4caf50;
+            background: #f1f8f4;
+        }
+
+        .option.incorrect {
+            border-color: #f44336;
+            background: #fef5f5;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            line-height: 1.6;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: #f1f8f4;
+            color: #2e7d32;
+            border-left: 4px solid #4caf50;
+        }
+
+        .feedback.incorrect {
+            background: #fef5f5;
+            color: #c62828;
+            border-left: 4px solid #f44336;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: space-between;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-prev {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-prev:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            flex-grow: 1;
+        }
+
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-next:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results {
+            display: none;
+            text-align: center;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .score {
+            font-size: 3em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 30px 0;
+        }
+
+        .message {
+            font-size: 1.3em;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Hour 3: Advanced Techniques</h1>
+            <p>Advanced Patterns, Optimization & Production Readiness</p>
+        </div>
+
+        <div class="quiz-content">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+
+            <div id="quizzes">
+                <!-- Q1 -->
+                <div class="question active" data-q="1">
+                    <div class="question-title">Question 1 of 10</div>
+                    <div class="question-text">When decomposing a complex query like "Compare revenue of Apple and Microsoft", which approach is most efficient?</div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q1" value="a"> <span>Retrieve with the full query as-is</span></label>
+                        <label class="option"><input type="radio" name="q1" value="b"> <span>Break into: "Apple revenue" + "Microsoft revenue", retrieve separately, then synthesize</span></label>
+                        <label class="option"><input type="radio" name="q1" value="c"> <span>Use graph-based retrieval only</span></label>
+                        <label class="option"><input type="radio" name="q1" value="d"> <span>Increase chunk size to 500 words</span></label>
+                    </div>
+                    <div class="feedback" id="f1"></div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="question" data-q="2">
+                    <div class="question-title">Question 2 of 10</div>
+                    <div class="question-text">In multi-level caching with L1, L2, L3, what is the expected cache hit rate using component caching?</div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q2" value="a"> <span>5-10% (exact query matching only)</span></label>
+                        <label class="option"><input type="radio" name="q2" value="b"> <span>15-25% (semantic clustering)</span></label>
+                        <label class="option"><input type="radio" name="q2" value="c"> <span>60%+ (component-level caching and reuse)</span></label>
+                        <label class="option"><input type="radio" name="q2" value="d"> <span>Cache doesn't help with complex queries</span></label>
+                    </div>
+                    <div class="feedback" id="f2"></div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="question" data-q="3">
+                    <div class="question-title">Question 3 of 10</div>
+                    <div class="question-text">How do you prevent an LLM from hallucinating facts not in the retrieved context?</div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q3" value="a"> <span>Use higher temperature (0.7+) for more creativity</span></label>
+                        <label class="option"><input type="radio" name="q3" value="b"> <span>Force temperature=0 + require citations for every claim + verify grounding</span></label>
+                        <label class="option"><input type="radio" name="q3" value="c"> <span>Increase context window to unlimited</span></label>
+                        <label class="option"><input type="radio" name="q3" value="d"> <span>Use only GPT-4, not GPT-3.5</span></label>
+                    </div>
+                    <div class="feedback" id="f3"></div>
+                </div>
+
+                <!-- Q4 -->
+                <div class="question" data-q="4">
+                    <div class="question-title">Question 4 of 10</div>
+                    <div class="question-text">What indicates a contradiction between two retrieved documents?</div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q4" value="a"> <span>They discuss the same topic</span></label>
+                        <label class="option"><input type="radio" name="q4" value="b"> <span>They have opposite keywords (e.g., "increased" vs "decreased")</span></label>
+                        <label class="option"><input type="radio" name="q4" value="c"> <span>They are from different sources</span></label>
+                        <label class="option"><input type="radio" name="q4" value="d"> <span>Contradictions never happen in real data</span></label>
+                    </div>
+                    <div class="feedback" id="f4"></div>
+                </div>
+
+                <!-- Q5 -->
+                <div class="question" data-q="5">
+                    <div class="question-title">Question 5 of 10</div>
+                    <div class="question-text">When multiple sources disagree on information, what's the best strategy?</div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q5" value="a"> <span>Return only the most recent source</span></label>
+                        <label class="option"><input type="radio" name="q5" value="b"> <span>Pick the one from the most authoritative source</span></label>
+                        <label class="option"><input type="radio" name="q5" value="c"> <span>Present both perspectives, note disagreement, indicate source recency/authority</span></label>
+                        <label class="option"><input type="radio" name="q5" value="d"> <span>Skip the question entirely</span></label>
+                    </div>
+                    <div class="feedback" id="f5"></div>
+                </div>
+
+                <!-- Q6 -->
+                <div class="question" data-q="6">
+                    <div class="question-title">Question 6 of 10</div>
+                    <div class="question-text">What is the primary goal of caching in a production RAG system?</div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q6" value="a"> <span>Reduce latency for popular queries</span></label>
+                        <label class="option"><input type="radio" name="q6" value="b"> <span>Reduce API costs by avoiding duplicate work</span></label>
+                        <label class="option"><input type="radio" name="q6" value="c"> <span>Reduce load on vector database</span></label>
+                        <label class="option"><input type="radio" name="q6" value="d"> <span>All of the above - reduce latency, cost, and load</span></label>
+                    </div>
+                    <div class="feedback" id="f6"></div>
+                </div>
+
+                <!-- Q7 -->
+                <div class="question" data-q="7">
+                    <div class="question-title">Question 7 of 10</div>
+                    <div class="question-text">For 10,000+ QPS, what architecture is recommended?</div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q7" value="a"> <span>Single instance with ChromaDB</span></label>
+                        <label class="option"><input type="radio" name="q7" value="b"> <span>Multi-instance + Weaviate + Redis cache</span></label>
+                        <label class="option"><input type="radio" name="q7" value="c"> <span>Distributed sharding + Milvus + multi-region deployment</span></label>
+                        <label class="option"><input type="radio" name="q7" value="d"> <span>RAG doesn't scale beyond 1000 QPS</span></label>
+                    </div>
+                    <div class="feedback" id="f7"></div>
+                </div>
+
+                <!-- Q8 -->
+                <div class="question" data-q="8">
+                    <div class="question-title">Question 8 of 10</div>
+                    <div class="question-text">Which metric is most critical for monitoring RAG quality?</div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q8" value="a"> <span>Response time (latency)</span></label>
+                        <label class="option"><input type="radio" name="q8" value="b"> <span>Precision and Recall of retrieved documents</span></label>
+                        <label class="option"><input type="radio" name="q8" value="c"> <span>Hallucination rate and grounding coverage</span></label>
+                        <label class="option"><input type="radio" name="q8" value="d"> <span>Both B and C are critical</span></label>
+                    </div>
+                    <div class="feedback" id="f8"></div>
+                </div>
+
+                <!-- Q9 -->
+                <div class="question" data-q="9">
+                    <div class="question-title">Question 9 of 10</div>
+                    <div class="question-text">What temperature should you use for factual RAG tasks like medical Q&A?</div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q9" value="a"> <span>1.0+ (maximum creativity and variation)</span></label>
+                        <label class="option"><input type="radio" name="q9" value="b"> <span>0.7 (balanced)</span></label>
+                        <label class="option"><input type="radio" name="q9" value="c"> <span>0.3 (low randomness)</span></label>
+                        <label class="option"><input type="radio" name="q9" value="d"> <span>0.0 (deterministic, consistent answers)</span></label>
+                    </div>
+                    <div class="feedback" id="f9"></div>
+                </div>
+
+                <!-- Q10 -->
+                <div class="question" data-q="10">
+                    <div class="question-title">Question 10 of 10</div>
+                    <div class="question-text">True or False: Caching query results can solve bad retrieval quality issues.</div>
+                    <div class="options">
+                        <label class="option"><input type="radio" name="q10" value="a"> <span>True - caching returns correct answers faster</span></label>
+                        <label class="option"><input type="radio" name="q10" value="b"> <span>False - caching improves speed but not quality; bad retrieval still produces wrong answers</span></label>
+                    </div>
+                    <div class="feedback" id="f10"></div>
+                </div>
+            </div>
+
+            <div class="results" id="results">
+                <h2>Quiz Complete! 🎉</h2>
+                <div class="score" id="scoreDisplay">0%</div>
+                <div class="message" id="message"></div>
+                <button onclick="location.reload();" style="margin-top: 20px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 15px 40px;">Retake Quiz</button>
+            </div>
+
+            <div class="buttons">
+                <button class="btn-prev" onclick="prevQuestion()" id="prevBtn" style="display:none;">← Previous</button>
+                <button class="btn-next" onclick="nextQuestion()" id="nextBtn" disabled>Next →</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const answers = {
+            'q1': 'b',
+            'q2': 'c',
+            'q3': 'b',
+            'q4': 'b',
+            'q5': 'c',
+            'q6': 'd',
+            'q7': 'c',
+            'q8': 'd',
+            'q9': 'd',
+            'q10': 'b'
+        };
+
+        const explanations = {
+            'q1': 'Query decomposition breaks complex queries into simpler sub-queries that are easier to retrieve. This improves both precision and enables multi-hop reasoning.',
+            'q2': 'Component caching caches intermediate results that can be composed. For example, caching "Apple revenue" + "Microsoft revenue" separately allows reuse in multiple comparison queries.',
+            'q3': 'Temperature=0 removes randomness (deterministic), citations force grounding, and verification checks if claims actually appear in sources. This is the defense-in-depth approach.',
+            'q4': 'Contradictions are detected by looking for opposite keywords. If Doc1 says "increased" and Doc2 says "decreased", they likely contradict.',
+            'q5': 'Always acknowledge disagreements explicitly. Prefer recent sources but note if an older source is authoritative. Transparency is key.',
+            'q6': 'Good caching reduces latency (popular queries), cost (fewer API calls), and load (fewer DB queries). All three benefits matter in production.',
+            'q7': 'At 10K+ QPS, you need sharding to distribute load, distributed indexes, multiple regions, and sophisticated routing. Single instances fail at this scale.',
+            'q8': 'Latency matters but doesn\'t tell you quality. Precision/Recall shows if you\'re retrieving right docs. Hallucination rate shows if answers are accurate. Both critical.',
+            'q9': 'Factual tasks need temperature=0 for consistency. Higher temperatures add randomness which increases hallucinations in medical/legal contexts.',
+            'q10': 'Caching only helps if the underlying answer is correct. If retrieval is bad, cached bad answers are still bad. Fix retrieval quality first, cache second.'
+        };
+
+        let current = 0;
+        let selected = {};
+
+        function showQuestion(n) {
+            const questions = document.querySelectorAll('.question');
+            questions.forEach((q, i) => {
+                q.classList.remove('active');
+                if (i === n) q.classList.add('active');
+            });
+
+            document.getElementById('prevBtn').style.display = n > 0 ? 'block' : 'none';
+            updateProgress();
+        }
+
+        function updateProgress() {
+            document.getElementById('progress').style.width = ((current + 1) / 10 * 100) + '%';
+            document.getElementById('nextBtn').disabled = !selected['q' + (current + 1)];
+        }
+
+        document.addEventListener('change', (e) => {
+            if (e.target.type === 'radio') {
+                const q = e.target.name;
+                selected[q] = e.target.value;
+                updateProgress();
+            }
+        });
+
+        function nextQuestion() {
+            const q = 'q' + (current + 1);
+            const feedback = document.getElementById('f' + (current + 1));
+            const isCorrect = selected[q] === answers[q];
+
+            feedback.className = 'feedback show ' + (isCorrect ? 'correct' : 'incorrect');
+            feedback.innerHTML = '<strong>' + (isCorrect ? '✅ Correct!' : '❌ Incorrect') + '</strong><br>' + explanations[q];
+
+            // Highlight options
+            document.querySelectorAll(`input[name="${q}"]`).forEach(radio => {
+                const option = radio.closest('.option');
+                option.classList.remove('selected', 'correct', 'incorrect');
+                if (radio === document.querySelector(`input[name="${q}"]:checked`)) {
+                    if (radio.value === answers[q]) {
+                        option.classList.add('correct');
+                    } else {
+                        option.classList.add('incorrect');
+                    }
+                }
+            });
+
+            if (current < 9) {
+                setTimeout(() => {
+                    current++;
+                    showQuestion(current);
+                }, 1500);
+            } else {
+                setTimeout(showResults, 1500);
+            }
+        }
+
+        function prevQuestion() {
+            if (current > 0) {
+                current--;
+                showQuestion(current);
+            }
+        }
+
+        function showResults() {
+            let score = 0;
+            for (let i = 1; i <= 10; i++) {
+                if (selected['q' + i] === answers['q' + i]) score++;
+            }
+
+            const percent = Math.round(score / 10 * 100);
+            document.getElementById('scoreDisplay').textContent = percent + '%';
+
+            let msg = '';
+            if (percent === 100) msg = '🌟 Perfect! You\'re ready for production!';
+            else if (percent >= 80) msg = '✅ Excellent! Strong grasp of advanced techniques.';
+            else if (percent >= 60) msg = '👍 Good! Review the areas you missed.';
+            else msg = '📚 Keep studying! Advanced techniques require practice.';
+
+            document.getElementById('message').textContent = msg;
+            document.getElementById('results').classList.add('show');
+            document.getElementById('quizzes').style.display = 'none';
+            document.querySelector('.buttons').style.display = 'none';
+        }
+
+        showQuestion(0);
+    </script>
+</body>
+</html>

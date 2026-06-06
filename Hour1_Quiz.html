@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hour 1: Text RAG - Knowledge Check Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .quiz-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+        
+        .quiz-content {
+            padding: 40px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .question-container {
+            margin-bottom: 40px;
+            display: none;
+        }
+        
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .question-number {
+            color: #667eea;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .question-text {
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            font-size: 1.05em;
+        }
+        
+        .option:hover:not(.disabled) {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: translateX(5px);
+        }
+        
+        .option input[type="radio"] {
+            margin-right: 12px;
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+        
+        .option.selected {
+            border-color: #667eea;
+            background: #e8ecff;
+        }
+        
+        .option.correct {
+            border-color: #51cf66;
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .option.incorrect {
+            border-color: #ff6b6b;
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+        
+        .explanation {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            border-radius: 4px;
+            display: none;
+            font-size: 0.95em;
+            line-height: 1.6;
+            color: #555;
+        }
+        
+        .explanation.show {
+            display: block;
+        }
+        
+        .explanation-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 12px 30px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .btn-next {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-width: 150px;
+        }
+        
+        .btn-next:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);\n        }\n        \n        .btn-next:disabled {\n            opacity: 0.5;\n            cursor: not-allowed;\n        }\n        \n        .btn-prev {\n            background: #e0e0e0;\n            color: #333;\n            min-width: 150px;\n        }\n        \n        .btn-prev:hover {\n            background: #d0d0d0;\n        }\n        \n        .results-container {\n            text-align: center;\n            display: none;\n            padding: 40px 20px;\n        }\n        \n        .results-container.show {\n            display: block;\n        }\n        \n        .score-circle {\n            width: 150px;\n            height: 150px;\n            border-radius: 50%;\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            font-size: 3em;\n            font-weight: bold;\n            color: white;\n            margin: 0 auto 30px;\n            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\n        }\n        \n        .results-title {\n            font-size: 1.8em;\n            color: #333;\n            margin-bottom: 15px;\n        }\n        \n        .results-message {\n            font-size: 1.1em;\n            color: #666;\n            margin-bottom: 30px;\n            line-height: 1.6;\n        }\n        \n        .results-breakdown {\n            background: #f8f9ff;\n            padding: 20px;\n            border-radius: 8px;\n            margin: 20px 0;\n            text-align: left;\n        }\n        \n        .result-item {\n            display: flex;\n            justify-content: space-between;\n            padding: 10px 0;\n            border-bottom: 1px solid #e0e0e0;\n        }\n        \n        .result-item:last-child {\n            border-bottom: none;\n        }\n        \n        .result-label {\n            color: #666;\n            font-weight: 600;\n        }\n        \n        .result-value {\n            color: #667eea;\n            font-weight: 600;\n        }\n        \n        .btn-restart {\n            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\n            color: white;\n            padding: 15px 40px;\n            font-size: 1.1em;\n            margin-top: 20px;\n        }\n        \n        .btn-restart:hover {\n            transform: translateY(-2px);\n            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);\n        }\n        \n        footer {\n            background: #f0f0f0;\n            padding: 20px;\n            text-align: center;\n            color: #666;\n            border-top: 1px solid #e0e0e0;\n        }\n        \n        .tip {\n            background: #e8f5e9;\n            border-left: 4px solid #51cf66;\n            padding: 12px;\n            margin-top: 15px;\n            border-radius: 4px;\n            font-size: 0.95em;\n            color: #2e7d32;\n        }\n        \n        .warning {\n            background: #fff3e0;\n            border-left: 4px solid #ff9800;\n            padding: 12px;\n            margin-top: 15px;\n            border-radius: 4px;\n            font-size: 0.95em;\n            color: #e65100;\n        }\n        \n        @media (max-width: 768px) {\n            .quiz-content {\n                padding: 20px;\n            }\n            \n            header h1 {\n                font-size: 1.4em;\n            }\n            \n            .button-group {\n                flex-direction: column;\n            }\n            \n            button {\n                width: 100%;\n            }\n        }\n    </style>\n</head>\n<body>\n    <div class=\"quiz-container\">\n        <header>\n            <h1>📊 Hour 1: Knowledge Check Quiz</h1>\n            <p>Test your understanding of Text RAG concepts</p>\n        </header>\n        \n        <div class=\"quiz-content\">\n            <div class=\"progress-bar\">\n                <div class=\"progress-fill\" id=\"progressFill\"></div>\n            </div>\n            \n            <!-- Question 1 -->\n            <div class=\"question-container active\" data-question=\"1\">\n                <div class=\"question-number\">Question 1 of 10</div>\n                <div class=\"question-text\">What does RAG stand for?</div>\n                <div class=\"options\">\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q1\" value=\"a\" onchange=\"selectOption(this)\">\n                        <span>Response Augmented Generation</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q1\" value=\"b\" onchange=\"selectOption(this)\">\n                        <span>Retrieval-Augmented Generation</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q1\" value=\"c\" onchange=\"selectOption(this)\">\n                        <span>Reasoning Augmented Grammar</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q1\" value=\"d\" onchange=\"selectOption(this)\">\n                        <span>Reinforcement Aligned Generation</span>\n                    </label>\n                </div>\n                <div class=\"explanation\" id=\"exp1\">\n                    <div class=\"explanation-title\">✅ Correct!</div>\n                    <p><strong>RAG = Retrieval-Augmented Generation</strong></p>\n                    <p>It combines retrieval (finding relevant documents) with augmentation (enhancing the LLM with external knowledge) and generation (creating answers).</p>\n                </div>\n                <div class=\"tip\">RAG adds retrieval to standard language models to improve accuracy.</div>\n            </div>\n            \n            <!-- Question 2 -->\n            <div class=\"question-container\" data-question=\"2\">\n                <div class=\"question-number\">Question 2 of 10</div>\n                <div class=\"question-text\">Which of the following is a problem that RAG solves?</div>\n                <div class=\"options\">\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q2\" value=\"a\" onchange=\"selectOption(this)\">\n                        <span>LLM hallucination (making up false information)</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q2\" value=\"b\" onchange=\"selectOption(this)\">\n                        <span>Knowledge cutoff (outdated training data)</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q2\" value=\"c\" onchange=\"selectOption(this)\">\n                        <span>Lack of source attribution</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q2\" value=\"d\" onchange=\"selectOption(this)\">\n                        <span>All of the above</span>\n                    </label>\n                </div>\n                <div class=\"explanation\" id=\"exp2\">\n                    <div class=\"explanation-title\">✅ Correct!</div>\n                    <p><strong>RAG solves all these problems!</strong></p>\n                    <p>By retrieving current documents from your knowledge base:</p>\n                    <ul style=\"margin-left: 20px;\">\n                        <li>Answers are grounded in actual documents (prevents hallucination)</li>\n                        <li>You can index current documents (solves knowledge cutoff)</li>\n                        <li>You know which documents were used (provides attribution)</li>\n                    </ul>\n                </div>\n            </div>\n            \n            <!-- Question 3 -->\n            <div class=\"question-container\" data-question=\"3\">\n                <div class=\"question-number\">Question 3 of 10</div>\n                <div class=\"question-text\">What is a vector embedding?</div>\n                <div class=\"options\">\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q3\" value=\"a\" onchange=\"selectOption(this)\">\n                        <span>A compressed version of a document</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q3\" value=\"b\" onchange=\"selectOption(this)\">\n                        <span>A numerical representation of text that captures semantic meaning</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q3\" value=\"c\" onchange=\"selectOption(this)\">\n                        <span>A database of keywords from documents</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q3\" value=\"d\" onchange=\"selectOption(this)\">\n                        <span>A summary of the document's content</span>\n                    </label>\n                </div>\n                <div class=\"explanation\" id=\"exp3\">\n                    <div class=\"explanation-title\">✅ Correct!</div>\n                    <p><strong>Embeddings are numerical vectors representing semantic meaning.</strong></p>\n                    <p>Key properties:</p>\n                    <ul style=\"margin-left: 20px;\">\n                        <li>Typically 384-3072 dimensions</li>\n                        <li>Similar texts have similar embeddings</li>\n                        <li>Enable mathematical similarity comparison</li>\n                    </ul>\n                </div>\n            </div>\n            \n            <!-- Question 4 -->\n            <div class=\"question-container\" data-question=\"4\">\n                <div class=\"question-number\">Question 4 of 10</div>\n                <div class=\"question-text\">Why do we need to chunk documents in RAG?</div>\n                <div class=\"options\">\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q4\" value=\"a\" onchange=\"selectOption(this)\">\n                        <span>To save storage space</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q4\" value=\"b\" onchange=\"selectOption(this)\">\n                        <span>To make documents searchable and capture semantic meaning in smaller pieces</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q4\" value=\"c\" onchange=\"selectOption(this)\">\n                        <span>To make documents readable</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q4\" value=\"d\" onchange=\"selectOption(this)\">\n                        <span>RAG doesn't require chunking</span>\n                    </label>\n                </div>\n                <div class=\"explanation\" id=\"exp4\">\n                    <div class=\"explanation-title\">✅ Correct!</div>\n                    <p><strong>Chunking enables semantic search and fits within LLM context.</strong></p>\n                    <p>Benefits of chunking:</p>\n                    <ul style=\"margin-left: 20px;\">\n                        <li>Smaller chunks = better semantic cohesion</li>\n                        <li>Fits within LLM context windows</li>\n                        <li>Faster retrieval and indexing</li>\n                    </ul>\n                </div>\n            </div>\n            \n            <!-- Question 5 -->\n            <div class=\"question-container\" data-question=\"5\">\n                <div class=\"question-number\">Question 5 of 10</div>\n                <div class=\"question-text\">Cosine similarity is the most common metric for comparing embeddings. What does a score of 0.9 mean?</div>\n                <div class=\"options\">\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q5\" value=\"a\" onchange=\"selectOption(this)\">\n                        <span>The documents are somewhat similar</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q5\" value=\"b\" onchange=\"selectOption(this)\">\n                        <span>The documents are completely different</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q5\" value=\"c\" onchange=\"selectOption(this)\">\n                        <span>The documents are very similar in semantic meaning</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q5\" value=\"d\" onchange=\"selectOption(this)\">\n                        <span>The documents have 90% word overlap</span>\n                    </label>\n                </div>\n                <div class=\"explanation\" id=\"exp5\">\n                    <div class=\"explanation-title\">✅ Correct!</div>\n                    <p><strong>Cosine similarity ranges from 0 to 1, where 1.0 = identical meaning.</strong></p>\n                    <p>Interpretation:</p>\n                    <ul style=\"margin-left: 20px;\">\n                        <li>1.0 = identical</li>\n                        <li>0.8-1.0 = very similar</li>\n                        <li>0.5-0.8 = moderately similar</li>\n                        <li>0-0.5 = low similarity</li>\n                    </ul>\n                </div>\n            </div>\n            \n            <!-- Question 6 -->\n            <div class=\"question-container\" data-question=\"6\">\n                <div class=\"question-number\">Question 6 of 10</div>\n                <div class=\"question-text\">What is semantic search?</div>\n                <div class=\"options\">\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q6\" value=\"a\" onchange=\"selectOption(this)\">\n                        <span>Searching for exact keyword matches</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q6\" value=\"b\" onchange=\"selectOption(this)\">\n                        <span>Finding documents based on meaning, not just keywords</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q6\" value=\"c\" onchange=\"selectOption(this)\">\n                        <span>Searching documents that have grammar errors</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q6\" value=\"d\" onchange=\"selectOption(this)\">\n                        <span>Using a dictionary to search documents</span>\n                    </label>\n                </div>\n                <div class=\"explanation\" id=\"exp6\">\n                    <div class=\"explanation-title\">✅ Correct!</div>\n                    <p><strong>Semantic search finds documents based on meaning.</strong></p>\n                    <p>Example:</p>\n                    <p>Query: \"vehicle that flies\"</p>\n                    <ul style=\"margin-left: 20px;\">\n                        <li>Keyword search: No results</li>\n                        <li>Semantic search: Finds \"airplane\" documents</li>\n                    </ul>\n                    <p>This is what makes RAG powerful!</p>\n                </div>\n            </div>\n            \n            <!-- Question 7 -->\n            <div class=\"question-container\" data-question=\"7\">\n                <div class=\"question-number\">Question 7 of 10</div>\n                <div class=\"question-text\">When should you use RAG instead of a standard LLM?</div>\n                <div class=\"options\">\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q7\" value=\"a\" onchange=\"selectOption(this)\">\n                        <span>For creative writing and brainstorming</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q7\" value=\"b\" onchange=\"selectOption(this)\">\n                        <span>When accuracy and up-to-date information are critical</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q7\" value=\"c\" onchange=\"selectOption(this)\">\n                        <span>Always, RAG is better for everything</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q7\" value=\"d\" onchange=\"selectOption(this)\">\n                        <span>Never, RAG adds unnecessary complexity</span>\n                    </label>\n                </div>\n                <div class=\"explanation\" id=\"exp7\">\n                    <div class=\"explanation-title\">✅ Correct!</div>\n                    <p><strong>Use RAG when accuracy and traceability matter.</strong></p>\n                    <p>Good use cases:</p>\n                    <ul style=\"margin-left: 20px;\">\n                        <li>Customer support (accuracy critical)</li>\n                        <li>Enterprise knowledge bases</li>\n                        <li>Medical/Legal/Financial Q&A</li>\n                        <li>Code documentation</li>\n                    </ul>\n                    <p>Skip RAG for: Creative writing, brainstorming, entertainment</p>\n                </div>\n            </div>\n            \n            <!-- Question 8 -->\n            <div class=\"question-container\" data-question=\"8\">\n                <div class=\"question-number\">Question 8 of 10</div>\n                <div class=\"question-text\">What is the main risk if retrieval quality is poor in a RAG system?</div>\n                <div class=\"options\">\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q8\" value=\"a\" onchange=\"selectOption(this)\">\n                        <span>The system will be slow</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q8\" value=\"b\" onchange=\"selectOption(this)\">\n                        <span>The LLM cannot generate good answers from irrelevant documents (garbage in, garbage out)</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q8\" value=\"c\" onchange=\"selectOption(this)\">\n                        <span>It will cost more money</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q8\" value=\"d\" onchange=\"selectOption(this)\">\n                        <span>The database will become corrupted</span>\n                    </label>\n                </div>\n                <div class=\"explanation\" id=\"exp8\">\n                    <div class=\"explanation-title\">✅ Correct!</div>\n                    <p><strong>Retrieval is the foundation of RAG quality.</strong></p>\n                    <p>If you retrieve the wrong documents:</p>\n                    <ul style=\"margin-left: 20px;\">\n                        <li>Even the best LLM can't generate correct answers</li>\n                        <li>\"Garbage in, garbage out\"</li>\n                        <li>Retrieval quality determines overall system quality</li>\n                    </ul>\n                    <p>This is why embedding quality and chunking strategy matter so much!</p>\n                </div>\n            </div>\n            \n            <!-- Question 9 -->\n            <div class=\"question-container\" data-question=\"9\">\n                <div class=\"question-number\">Question 9 of 10</div>\n                <div class=\"question-text\">Which of these is NOT a real-world application of RAG?</div>\n                <div class=\"options\">\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q9\" value=\"a\" onchange=\"selectOption(this)\">\n                        <span>Customer support chatbots</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q9\" value=\"b\" onchange=\"selectOption(this)\">\n                        <span>Generating Hollywood movie scripts</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q9\" value=\"c\" onchange=\"selectOption(this)\">\n                        <span>Enterprise knowledge bases</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q9\" value=\"d\" onchange=\"selectOption(this)\">\n                        <span>Research assistant systems</span>\n                    </label>\n                </div>\n                <div class=\"explanation\" id=\"exp9\">\n                    <div class=\"explanation-title\">✅ Correct!</div>\n                    <p><strong>Movie script generation is NOT a good RAG use case.</strong></p>\n                    <p>RAG is for fact-based Q&A and knowledge systems.</p>\n                    <p>For creative tasks (movie scripts, fiction, poetry):</p>\n                    <ul style=\"margin-left: 20px;\">\n                        <li>Use standard LLM (faster, cheaper)</li>\n                        <li>RAG would unnecessarily constrain creativity</li>\n                        <li>Factual accuracy is not the goal</li>\n                    </ul>\n                </div>\n            </div>\n            \n            <!-- Question 10 -->\n            <div class=\"question-container\" data-question=\"10\">\n                <div class=\"question-number\">Question 10 of 10</div>\n                <div class=\"question-text\">What are the two main components of a RAG system?</div>\n                <div class=\"options\">\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q10\" value=\"a\" onchange=\"selectOption(this)\">\n                        <span>Search engine and chatbot</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q10\" value=\"b\" onchange=\"selectOption(this)\">\n                        <span>Retrieval (finding documents) and Generation (creating answers)</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q10\" value=\"c\" onchange=\"selectOption(this)\">\n                        <span>Database and API</span>\n                    </label>\n                    <label class=\"option\">\n                        <input type=\"radio\" name=\"q10\" value=\"d\" onchange=\"selectOption(this)\">\n                        <span>User interface and backend</span>\n                    </label>\n                </div>\n                <div class=\"explanation\" id=\"exp10\">\n                    <div class=\"explanation-title\">✅ Correct!</div>\n                    <p><strong>RAG = Retrieval + Generation</strong></p>\n                    <p>The system works in two steps:</p>\n                    <ul style=\"margin-left: 20px;\">\n                        <li><strong>Retrieval:</strong> Find relevant documents from knowledge base</li>\n                        <li><strong>Generation:</strong> Use LLM to create answer based on those documents</li>\n                    </ul>\n                    <p>Both components are essential for RAG to work effectively!</p>\n                </div>\n                <div class=\"tip\">You've completed Hour 1! Ready for Hour 2: Technical Deep Dive.</div>\n            </div>\n            \n            <!-- Results Screen -->\n            <div class=\"results-container\" id=\"resultsContainer\">\n                <div class=\"score-circle\" id=\"scoreCircle\">0%</div>\n                <div class=\"results-title\">Quiz Complete!</div>\n                <div class=\"results-message\" id=\"resultMessage\"></div>\n                \n                <div class=\"results-breakdown\">\n                    <div class=\"result-item\">\n                        <span class=\"result-label\">Questions Answered:</span>\n                        <span class=\"result-value\" id=\"questionsAnswered\">0/10</span>\n                    </div>\n                    <div class=\"result-item\">\n                        <span class=\"result-label\">Correct Answers:</span>\n                        <span class=\"result-value\" id=\"correctAnswers\">0</span>\n                    </div>\n                    <div class=\"result-item\">\n                        <span class=\"result-label\">Score:</span>\n                        <span class=\"result-value\" id=\"scoreValue\">0%</span>\n                    </div>\n                </div>\n                \n                <button class=\"btn-restart\" onclick=\"restartQuiz()\">Retake Quiz</button>\n            </div>\n            \n            <div class=\"button-group\">\n                <button class=\"btn-prev\" id=\"btnPrev\" onclick=\"previousQuestion()\" style=\"display:none;\">← Previous</button>\n                <button class=\"btn-next\" id=\"btnNext\" onclick=\"nextQuestion()\">Next →</button>\n            </div>\n        </div>\n        \n        <footer>\n            <p>Hour 1: Introduction to Text RAG - Knowledge Check Quiz</p>\n            <p>📚 Score 80%+ to demonstrate mastery of core concepts</p>\n        </footer>\n    </div>\n    \n    <script>\n        const correctAnswers = {\n            'q1': 'b',\n            'q2': 'd',\n            'q3': 'b',\n            'q4': 'b',\n            'q5': 'c',\n            'q6': 'b',\n            'q7': 'b',\n            'q8': 'b',\n            'q9': 'b',\n            'q10': 'b'\n        };\n        \n        let currentQuestion = 1;\n        const totalQuestions = 10;\n        let userAnswers = {};\n        let answered = 0;\n        \n        function selectOption(radio) {\n            const container = radio.closest('.option');\n            const allOptions = container.parentElement.querySelectorAll('.option');\n            \n            allOptions.forEach(opt => opt.classList.remove('selected'));\n            container.classList.add('selected');\n            \n            userAnswers[radio.name] = radio.value;\n            updateAnswerCount();\n        }\n        \n        function updateAnswerCount() {\n            answered = Object.keys(userAnswers).length;\n            document.getElementById('btnNext').disabled = answered === 0;\n        }\n        \n        function nextQuestion() {\n            const currentQ = 'q' + currentQuestion;\n            \n            if (!userAnswers[currentQ]) {\n                alert('Please select an answer before proceeding.');\n                return;\n            }\n            \n            // Show explanation\n            const explanation = document.getElementById('exp' + currentQuestion);\n            const selectedRadio = document.querySelector(`input[name=\"${currentQ}\"]:checked`);\n            \n            if (selectedRadio.value === correctAnswers[currentQ]) {\n                explanation.classList.add('show');\n                selectedRadio.closest('.option').classList.add('correct');\n            } else {\n                explanation.classList.add('show');\n                explanation.querySelector('.explanation-title').innerHTML = '❌ Incorrect';\n                selectedRadio.closest('.option').classList.add('incorrect');\n                // Highlight correct answer\n                document.querySelector(`input[name=\"${currentQ}\"][value=\"${correctAnswers[currentQ]}\"]`)\n                    .closest('.option').classList.add('correct');\n            }\n            \n            // Disable all options for this question\n            document.querySelectorAll(`input[name=\"${currentQ}\"]`).forEach(radio => {\n                radio.closest('.option').classList.add('disabled');\n            });\n            \n            // Move to next question after delay\n            setTimeout(() => {\n                if (currentQuestion < totalQuestions) {\n                    currentQuestion++;\n                    showQuestion(currentQuestion);\n                } else {\n                    showResults();\n                }\n            }, 2000);\n        }\n        \n        function previousQuestion() {\n            if (currentQuestion > 1) {\n                currentQuestion--;\n                showQuestion(currentQuestion);\n            }\n        }\n        \n        function showQuestion(questionNum) {\n            document.querySelectorAll('.question-container').forEach(q => q.classList.remove('active'));\n            document.querySelector(`[data-question=\"${questionNum}\"]`).classList.add('active');\n            \n            // Update progress bar\n            const progress = (questionNum / totalQuestions) * 100;\n            document.getElementById('progressFill').style.width = progress + '%';\n            \n            // Update button visibility\n            document.getElementById('btnPrev').style.display = questionNum > 1 ? 'block' : 'none';\n            document.getElementById('btnNext').textContent = questionNum === totalQuestions ? 'Submit' : 'Next →';\n        }\n        \n        function showResults() {\n            document.querySelectorAll('.question-container').forEach(q => q.classList.remove('active'));\n            document.getElementById('resultsContainer').classList.add('show');\n            document.getElementById('btnPrev').style.display = 'none';\n            document.getElementById('btnNext').style.display = 'none';\n            \n            let correct = 0;\n            for (let i = 1; i <= totalQuestions; i++) {\n                const qName = 'q' + i;\n                if (userAnswers[qName] === correctAnswers[qName]) {\n                    correct++;\n                }\n            }\n            \n            const percentage = Math.round((correct / totalQuestions) * 100);\n            document.getElementById('scoreCircle').textContent = percentage + '%';\n            document.getElementById('questionsAnswered').textContent = answered + '/10';\n            document.getElementById('correctAnswers').textContent = correct + '/10';\n            document.getElementById('scoreValue').textContent = percentage + '%';\n            \n            let message = '';\n            if (percentage === 100) {\n                message = 'Perfect score! You've mastered Hour 1 concepts. Ready for Hour 2! 🎓';\n            } else if (percentage >= 80) {\n                message = 'Great job! You understand the core RAG concepts. Minor review recommended before Hour 2. 👍';\n            } else if (percentage >= 60) {\n                message = 'Good effort! Review the feedback and revisit challenging topics before Hour 2. 📚';\n            } else {\n                message = 'Keep learning! Review Hour 1 content and retake this quiz. You\\'ve got this! 💪';\n            }\n            \n            document.getElementById('resultMessage').textContent = message;\n        }\n        \n        function restartQuiz() {\n            currentQuestion = 1;\n            userAnswers = {};\n            answered = 0;\n            \n            document.querySelectorAll('.question-container').forEach(q => {\n                q.classList.remove('active');\n                q.querySelectorAll('input[type=\"radio\"]').forEach(r => r.checked = false);\n                q.querySelectorAll('.option').forEach(opt => {\n                    opt.classList.remove('selected', 'correct', 'incorrect', 'disabled');\n                });\n                q.querySelectorAll('.explanation').forEach(exp => exp.classList.remove('show'));\n            });\n            \n            document.getElementById('resultsContainer').classList.remove('show');\n            document.getElementById('btnPrev').style.display = 'none';\n            document.getElementById('btnNext').style.display = 'block';\n            document.getElementById('btnNext').textContent = 'Next →';\n            document.getElementById('btnNext').disabled = false;\n            \n            showQuestion(1);\n        }\n        \n        // Initialize\n        showQuestion(1);\n        updateAnswerCount();\n    </script>\n</body>\n</html>\n

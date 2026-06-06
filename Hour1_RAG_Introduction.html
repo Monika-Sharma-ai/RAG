@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hour 1: Introduction to Text RAG</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 50px;
+            padding: 30px;
+            background: #f8f9ff;
+            border-left: 5px solid #667eea;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+        
+        .section:hover {
+            transform: translateX(5px);
+        }
+        
+        .section h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-icon {
+            font-size: 1.5em;
+            margin-right: 15px;
+        }
+        
+        .section h3 {
+            color: #764ba2;
+            font-size: 1.3em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        
+        .section p {
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.05em;
+        }
+        
+        .section ul, .section ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+        
+        .section li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+            color: #444;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .comparison-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .comparison-table tr:hover {
+            background: #f0f0f0;
+        }
+        
+        .diagram {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .diagram-title {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+        
+        .flow-chart {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .flow-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            min-width: 150px;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .arrow {
+            font-size: 2em;
+            color: #667eea;
+        }
+        
+        .use-case {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #764ba2;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .use-case-title {
+            font-weight: 600;
+            color: #764ba2;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+        
+        .use-case-desc {
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        .key-takeaway {
+            background: linear-gradient(135deg, #fff5e1 0%, #ffe8b6 100%);
+            border-left: 5px solid #ff9800;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .key-takeaway-title {
+            color: #ff6f00;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        
+        .key-takeaway p {
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+        
+        .code-snippet {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+        
+        .code-label {
+            color: #a6e22e;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        footer {
+            background: #f0f0f0;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .progress-bar {
+            height: 5px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+            
+            .flow-chart {
+                flex-direction: column;
+            }
+            
+            .comparison-table {
+                font-size: 0.9em;
+            }
+            
+            .comparison-table th, .comparison-table td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="progress-bar"></div>
+        
+        <header>
+            <h1>🚀 Hour 1: Introduction to Text RAG</h1>
+            <p>Retrieval-Augmented Generation: Bridging Knowledge and AI</p>
+        </header>
+        
+        <div class="content">
+            
+            <!-- SECTION 1: WHAT IS RAG -->
+            <div class="section">
+                <h2><span class="section-icon">💡</span>What is RAG?</h2>
+                
+                <p><span class="highlight">RAG (Retrieval-Augmented Generation)</span> combines two powerful techniques:</p>
+                <ul>
+                    <li><strong>Retrieval:</strong> Finding relevant information from a knowledge base</li>
+                    <li><strong>Generation:</strong> Using an AI model to create answers based on that information</li>
+                </ul>
+                
+                <p>Think of RAG as giving an AI model access to a library before asking questions. Instead of relying only on what the model memorized during training, it can retrieve current, relevant information and use that to generate accurate answers.</p>
+                
+                <h3>The RAG Workflow</h3>
+                <div class="diagram">
+                    <div class="diagram-title">How RAG Works: Step by Step</div>
+                    <div class="flow-chart">
+                        <div class="flow-box">📝 User Question</div>
+                        <div class="arrow">→</div>
+                        <div class="flow-box">🔍 Retrieve Docs</div>
+                        <div class="arrow">→</div>
+                        <div class="flow-box">💬 Generate Answer</div>
+                        <div class="arrow">→</div>
+                        <div class="flow-box">✅ Response</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SECTION 2: THE PROBLEM RAG SOLVES -->
+            <div class="section">
+                <h2><span class="section-icon">⚠️</span>Problems in Modern AI (That RAG Solves)</h2>
+                
+                <h3>1. Hallucination</h3>
+                <p>LLMs sometimes confidently generate false information that sounds plausible.</p>
+                <p><strong>Example:</strong> "Who won the 2024 World Cup?" → Model might make up a team instead of looking up the actual winner.</p>
+                
+                <h3>2. Knowledge Cutoff</h3>
+                <p>Models have a training cutoff date. They don't know about events, products, or information after that date.</p>
+                <p><strong>Example:</strong> A model trained on data until April 2024 can't answer questions about June 2024 events.</p>
+                
+                <h3>3. Limited Domain Knowledge</h3>
+                <p>General models aren't specialized in specific domains like medicine, law, or proprietary company information.</p>
+                <p><strong>Example:</strong> A generic model can't accurately answer questions about your company's internal policies.</p>
+                
+                <h3>4. Inability to Provide Sources</h3>
+                <p>Standard LLMs can't tell you where their information came from.</p>
+                <p><strong>Example:</strong> "Where did you find that information?" → Model can't provide source documentation.</p>
+                
+                <div class="key-takeaway">
+                    <div class="key-takeaway-title">✨ How RAG Solves These Problems</div>
+                    <p>By retrieving real, up-to-date documents from your knowledge base, RAG ensures answers are <strong>factual, current, and traceable</strong>.</p>
+                </div>
+            </div>
+            
+            <!-- SECTION 3: STANDARD LLM vs RAG -->
+            <div class="section">
+                <h2><span class="section-icon">⚙️</span>Standard LLM vs RAG System</h2>
+                
+                <p>Let's compare how they work differently:</p>
+                
+                <table class="comparison-table">
+                    <tr>
+                        <th>Aspect</th>
+                        <th>Standard LLM</th>
+                        <th>RAG System</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Knowledge Source</strong></td>
+                        <td>Training data only</td>
+                        <td>Training data + Dynamic knowledge base</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Up-to-date Information</strong></td>
+                        <td>Limited (knowledge cutoff)</td>
+                        <td>Real-time or near real-time</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Accuracy on Facts</strong></td>
+                        <td>Can hallucinate</td>
+                        <td>Grounded in actual documents</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Traceability</strong></td>
+                        <td>No sources provided</td>
+                        <td>Sources explicitly provided</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Domain Specialization</strong></td>
+                        <td>General knowledge only</td>
+                        <td>Can be specialized to domain</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cost</strong></td>
+                        <td>Lower (inference only)</td>
+                        <td>Higher (retrieval + inference)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Latency</strong></td>
+                        <td>Faster</td>
+                        <td>Slightly slower (retrieval step)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Use Case</strong></td>
+                        <td>Creative writing, general Q&A</td>
+                        <td>Fact-based Q&A, enterprise systems</td>
+                    </tr>
+                </table>
+            </div>
+            
+            <!-- SECTION 4: CORE CONCEPTS -->
+            <div class="section">
+                <h2><span class="section-icon">🎯</span>Core Concepts You Need to Know</h2>
+                
+                <h3>1. Vector Embeddings</h3>
+                <p>Documents and questions are converted into numerical vectors (arrays of numbers) that capture meaning.</p>
+                <ul>
+                    <li>Similar documents have similar embeddings (close in vector space)</li>
+                    <li>Models like Sentence-BERT create these embeddings</li>
+                    <li>Dimensions typically range from 384 to 1536 numbers</li>
+                </ul>
+                
+                <h3>2. Semantic Search</h3>
+                <p>Instead of matching keywords, RAG finds documents with <strong>similar meaning</strong>.</p>
+                <p><strong>Example:</strong> Question "What is AI?" matches document about "Machine Learning applications" because they're semantically related, even without keyword overlap.</p>
+                
+                <h3>3. Document Indexing</h3>
+                <p>Documents are broken into chunks, embedded, and stored in a vector database for fast retrieval.</p>
+                <ul>
+                    <li>Chunks are typically 256-1024 tokens each</li>
+                    <li>Indexed for millisecond-fast retrieval</li>
+                    <li>Metadata (source, date, category) is preserved</li>
+                </ul>
+                
+                <h3>4. Similarity Metrics</h3>
+                <p>Used to find the most relevant documents for a query:</p>
+                <ul>
+                    <li><strong>Cosine Similarity:</strong> Most common, measures angle between vectors</li>
+                    <li><strong>L2 Distance:</strong> Euclidean distance in vector space</li>
+                    <li><strong>Dot Product:</strong> Fast computation, good for normalized vectors</li>
+                </ul>
+            </div>
+            
+            <!-- SECTION 5: RAG ARCHITECTURE -->
+            <div class="section">
+                <h2><span class="section-icon">🏗️</span>RAG System Architecture</h2>
+                
+                <p>A complete RAG system has these main components:</p>
+                
+                <div class="diagram">
+                    <div class="diagram-title">Complete RAG Pipeline</div>
+                    <svg width="100%" height="200" viewBox="0 0 900 200" style="max-width: 100%;">
+                        <!-- Indexing Pipeline -->
+                        <text x="10" y="20" font-weight="bold" fill="#667eea">INDEXING PHASE (One-time)</text>
+                        
+                        <rect x="20" y="40" width="100" height="40" fill="#667eea" rx="5"/>
+                        <text x="70" y="65" text-anchor="middle" fill="white" font-size="14" font-weight="600">Documents</text>
+                        
+                        <polygon points="130,60 140,55 140,65" fill="#667eea"/>
+                        
+                        <rect x="150" y="40" width="100" height="40" fill="#764ba2" rx="5"/>
+                        <text x="200" y="65" text-anchor="middle" fill="white" font-size="14" font-weight="600">Chunking</text>
+                        
+                        <polygon points="260,60 270,55 270,65" fill="#764ba2"/>
+                        
+                        <rect x="280" y="40" width="100" height="40" fill="#667eea" rx="5"/>
+                        <text x="330" y="65" text-anchor="middle" fill="white" font-size="14" font-weight="600">Embedding</text>
+                        
+                        <polygon points="390,60 400,55 400,65" fill="#667eea"/>
+                        
+                        <rect x="410" y="40" width="100" height="40" fill="#764ba2" rx="5"/>
+                        <text x="460" y="65" text-anchor="middle" fill="white" font-size="14" font-weight="600">Vector Store</text>
+                        
+                        <!-- Query Pipeline -->
+                        <text x="10" y="130" font-weight="bold" fill="#667eea">QUERY PHASE (Per Request)</text>
+                        
+                        <rect x="20" y="150" width="100" height="40" fill="#667eea" rx="5"/>
+                        <text x="70" y="175" text-anchor="middle" fill="white" font-size="14" font-weight="600">User Query</text>
+                        
+                        <polygon points="130,170 140,165 140,175" fill="#667eea"/>
+                        
+                        <rect x="150" y="150" width="100" height="40" fill="#764ba2" rx="5"/>
+                        <text x="200" y="175" text-anchor="middle" fill="white" font-size="14" font-weight="600">Embedding</text>
+                        
+                        <polygon points="260,170 270,165 270,175" fill="#764ba2"/>
+                        
+                        <rect x="280" y="150" width="100" height="40" fill="#667eea" rx="5"/>
+                        <text x="330" y="175" text-anchor="middle" fill="white" font-size="14" font-weight="600">Retrieval</text>
+                        
+                        <polygon points="390,170 400,165 400,175" fill="#667eea"/>
+                        
+                        <rect x="410" y="150" width="100" height="40" fill="#764ba2" rx="5"/>
+                        <text x="460" y="175" text-anchor="middle" fill="white" font-size="14" font-weight="600">LLM + Context</text>
+                        
+                        <polygon points="520,170 530,165 530,175" fill="#764ba2"/>
+                        
+                        <rect x="540" y="150" width="100" height="40" fill="#667eea" rx="5"/>
+                        <text x="590" y="175" text-anchor="middle" fill="white" font-size="14" font-weight="600">Answer</text>
+                    </svg>
+                </div>
+                
+                <h3>Key Components:</h3>
+                <ul>
+                    <li><strong>Document Processor:</strong> Loads and cleans documents</li>
+                    <li><strong>Chunking Engine:</strong> Splits documents into manageable pieces</li>
+                    <li><strong>Embedding Model:</strong> Converts text to vectors</li>
+                    <li><strong>Vector Database:</strong> Stores and indexes vectors</li>
+                    <li><strong>Retriever:</strong> Finds relevant chunks based on query</li>
+                    <li><strong>LLM:</strong> Generates answer using retrieved context</li>
+                    <li><strong>Prompt Engineer:</strong> Designs prompts for LLM</li>
+                </ul>
+            </div>
+            
+            <!-- SECTION 6: REAL-WORLD APPLICATIONS -->
+            <div class="section">
+                <h2><span class="section-icon">🌍</span>Real-World Applications</h2>
+                
+                <div class="use-case">
+                    <div class="use-case-title">📞 Customer Support Chatbot</div>
+                    <div class="use-case-desc">
+                        <strong>Setup:</strong> Index all FAQ docs, help articles, and product guides.<br>
+                        <strong>Query:</strong> "How do I reset my password?"<br>
+                        <strong>Result:</strong> Retrieves relevant help article and generates step-by-step answer with sources.
+                    </div>
+                </div>
+                
+                <div class="use-case">
+                    <div class="use-case-title">🏢 Enterprise Knowledge Base</div>
+                    <div class="use-case-desc">
+                        <strong>Setup:</strong> Index company policies, procedures, and documentation.<br>
+                        <strong>Query:</strong> "What's our remote work policy?"<br>
+                        <strong>Result:</strong> Provides accurate, up-to-date answer from internal documents with source reference.
+                    </div>
+                </div>
+                
+                <div class="use-case">
+                    <div class="use-case-title">🔬 Research Assistant</div>
+                    <div class="use-case-desc">
+                        <strong>Setup:</strong> Index academic papers, research articles, datasets.<br>
+                        <strong>Query:</strong> "What are recent advances in transformer models?"<br>
+                        <strong>Result:</strong> Synthesizes information from multiple papers with citations.
+                    </div>
+                </div>
+                
+                <div class="use-case">
+                    <div class="use-case-title">💻 Code Documentation Helper</div>
+                    <div class="use-case-desc">
+                        <strong>Setup:</strong> Index API docs, code examples, technical guides.<br>
+                        <strong>Query:</strong> "How do I implement OAuth?"<br>
+                        <strong>Result:</strong> Provides code examples and best practices from documentation.
+                    </div>
+                </div>
+                
+                <div class="use-case">
+                    <div class="use-case-title">🏥 Medical Q&A System</div>
+                    <div class="use-case-desc">
+                        <strong>Setup:</strong> Index medical literature, clinical guidelines, research papers.<br>
+                        <strong>Query:</strong> "What are treatment options for condition X?"<br>
+                        <strong>Result:</strong> Provides evidence-based answer with peer-reviewed sources.
+                    </div>
+                </div>
+                
+                <div class="use-case">
+                    <div class="use-case-title">📚 Legal Document Assistant</div>
+                    <div class="use-case-desc">
+                        <strong>Setup:</strong> Index contracts, legal precedents, compliance documents.<br>
+                        <strong>Query:</strong> "What clauses should a service agreement include?"<br>
+                        <strong>Result:</strong> Generates recommendations based on relevant contracts and legal guidelines.
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SECTION 7: KEY METRICS & SUCCESS -->
+            <div class="section">
+                <h2><span class="section-icon">📊</span>Key Metrics: Measuring RAG Success</h2>
+                
+                <h3>Retrieval Quality Metrics</h3>
+                <ul>
+                    <li><strong>Precision@K:</strong> What % of top-K results are relevant?</li>
+                    <li><strong>Recall@K:</strong> Did we find all relevant documents in top-K?</li>
+                    <li><strong>MRR (Mean Reciprocal Rank):</strong> Where is the first relevant result?</li>
+                    <li><strong>NDCG (Normalized Discounted Cumulative Gain):</strong> How relevant are results, weighted by position?</li>
+                </ul>
+                
+                <h3>Generation Quality Metrics</h3>
+                <ul>
+                    <li><strong>BLEU/ROUGE:</strong> Overlap between generated and reference answers</li>
+                    <li><strong>Semantic Similarity:</strong> How similar are answers in meaning?</li>
+                    <li><strong>Factuality:</strong> Are claims verifiable in source documents?</li>
+                    <li><strong>Human Evaluation:</strong> Correctness, completeness, clarity ratings</li>
+                </ul>
+                
+                <h3>End-to-End Metrics</h3>
+                <ul>
+                    <li><strong>Accuracy:</strong> % of correct answers</li>
+                    <li><strong>Latency:</strong> Response time (typically 1-5 seconds)</li>
+                    <li><strong>Cost:</strong> $ per query (depends on model and retrieval size)</li>
+                    <li><strong>User Satisfaction:</strong> Ratings and feedback from users</li>
+                </ul>
+            </div>
+            
+            <!-- SECTION 8: KEY TAKEAWAYS -->
+            <div class="section">
+                <h2><span class="section-icon">🎓</span>Hour 1 Key Takeaways</h2>
+                
+                <div class="key-takeaway">
+                    <div class="key-takeaway-title">1. RAG Solves Real Problems</div>
+                    <p>Hallucination, knowledge cutoff, domain specificity, and lack of traceability are major LLM limitations. RAG addresses all of them.</p>
+                </div>
+                
+                <div class="key-takeaway">
+                    <div class="key-takeaway-title">2. Three Main Phases</div>
+                    <p><strong>Indexing:</strong> One-time setup of documents → chunks → embeddings → vector storage. <strong>Querying:</strong> User question → embedding → retrieval → generation.</p>
+                </div>
+                
+                <div class="key-takeaway">
+                    <div class="key-takeaway-title">3. Retrieval is Critical</div>
+                    <p>Even a perfect LLM can't generate correct answers without relevant context. Retrieval quality directly impacts answer quality.</p>
+                </div>
+                
+                <div class="key-takeaway">
+                    <div class="key-takeaway-title">4. Vector Embeddings Enable Semantic Search</div>
+                    <p>By converting text to vectors, we can find conceptually similar documents without keyword matching.</p>
+                </div>
+                
+                <div class="key-takeaway">
+                    <div class="key-takeaway-title">5. Wide Range of Applications</div>
+                    <p>From customer support to research assistance, RAG is becoming the standard for any application requiring accurate, up-to-date, traceable answers.</p>
+                </div>
+            </div>
+            
+            <!-- SECTION 9: DISCUSSION QUESTIONS -->
+            <div class="section">
+                <h2><span class="section-icon">❓</span>Discussion Questions</h2>
+                <ol>
+                    <li>What's a real problem in your industry where RAG could help?</li>
+                    <li>How would you ensure retrieval quality in a mission-critical system?</li>
+                    <li>What's the difference between BM25 keyword search and semantic search?</li>
+                    <li>When might you use standard LLM instead of RAG?</li>
+                    <li>How would you handle outdated or contradictory information in your knowledge base?</li>
+                </ol>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Hour 1: Introduction to Text RAG | Text RAG Class 2026</p>
+            <p>📚 Complete class materials: HTML presentation + Jupyter notebooks + reference guides</p>
+        </footer>
+    </div>
+</body>
+</html>

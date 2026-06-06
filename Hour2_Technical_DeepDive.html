@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hour 2: Technical Deep Dive into RAG</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 50px;
+            padding: 30px;
+            background: #f8f9ff;
+            border-left: 5px solid #667eea;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+        
+        .section:hover {
+            transform: translateX(5px);
+        }
+        
+        .section h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-icon {
+            font-size: 1.5em;
+            margin-right: 15px;
+        }
+        
+        .section h3 {
+            color: #764ba2;
+            font-size: 1.3em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        
+        .section p {
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.05em;
+        }
+        
+        .section ul, .section ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+        
+        .section li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+            color: #444;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .comparison-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .comparison-table tr:hover {
+            background: #f0f0f0;
+        }
+        
+        .code-snippet {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+        
+        .code-label {
+            color: #a6e22e;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .workflow-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: 600;
+        }
+        
+        .diagram {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .diagram-title {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+        
+        .flow-chart {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .flow-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 8px;
+            min-width: 150px;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .arrow {
+            font-size: 2em;
+            color: #667eea;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+        
+        .key-takeaway {
+            background: linear-gradient(135deg, #fff5e1 0%, #ffe8b6 100%);
+            border-left: 5px solid #ff9800;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .key-takeaway-title {
+            color: #ff6f00;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        
+        .key-takeaway p {
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .tip {
+            background: #e8f5e9;
+            border-left: 4px solid #51cf66;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .warning {
+            background: #ffebee;
+            border-left: 4px solid #ff6b6b;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .feature-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .feature-item strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        footer {
+            background: #f0f0f0;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .progress-bar {
+            height: 5px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+            
+            .flow-chart {
+                flex-direction: column;
+            }
+            
+            .feature-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .comparison-table {
+                font-size: 0.9em;
+            }
+            
+            .comparison-table th, .comparison-table td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="progress-bar"></div>
+        
+        <header>
+            <h1>⚙️ Hour 2: Technical Deep Dive into RAG</h1>
+            <p>Building RAG Systems: From Embeddings to LLM Integration</p>
+        </header>
+        
+        <div class="content">
+            
+            <!-- SECTION 1: RETRIEVAL COMPONENT -->
+            <div class="section">
+                <h2><span class="section-icon">🔍</span>The Retrieval Component</h2>
+                
+                <p>The retrieval component is the foundation of RAG. It's responsible for finding the most relevant documents for a user query. Let's break down each part.</p>
+                
+                <h3>1.1 Embedding Models: Choosing the Right One</h3>
+                
+                <p>The first step is converting text to embeddings. Your choice of embedding model impacts accuracy, speed, and cost.</p>
+                
+                <table class="comparison-table">
+                    <tr>
+                        <th>Model</th>
+                        <th>Dimensions</th>
+                        <th>Type</th>
+                        <th>Speed</th>
+                        <th>Quality</th>
+                        <th>Cost</th>
+                        <th>Best For</th>
+                    </tr>
+                    <tr>
+                        <td><strong>sentence-transformers (all-MiniLM-L6-v2)</strong></td>
+                        <td>384</td>
+                        <td>Open-source</td>
+                        <td>⚡ Very Fast</td>
+                        <td>⭐⭐⭐⭐</td>
+                        <td>Free</td>
+                        <td>Most use cases, on-device</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Sentence-BERT (all-mpnet-base-v2)</strong></td>
+                        <td>768</td>
+                        <td>Open-source</td>
+                        <td>⚡ Fast</td>
+                        <td>⭐⭐⭐⭐⭐</td>
+                        <td>Free</td>
+                        <td>Better quality, still fast</td>
+                    </tr>
+                    <tr>
+                        <td><strong>OpenAI text-embedding-3-small</strong></td>
+                        <td>1536</td>
+                        <td>API</td>
+                        <td>Medium</td>
+                        <td>⭐⭐⭐⭐⭐</td>
+                        <td>$</td>
+                        <td>High quality, API-based</td>
+                    </tr>
+                    <tr>
+                        <td><strong>OpenAI text-embedding-3-large</strong></td>
+                        <td>3072</td>
+                        <td>API</td>
+                        <td>Medium</td>
+                        <td>⭐⭐⭐⭐⭐⭐</td>
+                        <td>$$</td>
+                        <td>Best quality available</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cohere Embed</strong></td>
+                        <td>4096</td>
+                        <td>API</td>
+                        <td>Medium</td>
+                        <td>⭐⭐⭐⭐⭐⭐</td>
+                        <td>$$</td>
+                        <td>Production, multilingual</td>
+                    </tr>
+                </table>
+                
+                <h3>Comparison: API vs On-Device</h3>
+                
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <strong>🌐 API-Based (OpenAI, Cohere)</strong>
+                        <p>✓ Latest models<br>✓ High quality<br>✓ No infrastructure<br>✗ Cost per query<br>✗ Privacy concerns<br>✗ Dependency on API</p>
+                    </div>
+                    <div class="feature-item">
+                        <strong>💻 Open-Source (Sentence-Transformers)</strong>
+                        <p>✓ No cost<br>✓ Privacy (on-device)<br>✓ No dependencies<br>✓ Fast<br>✗ Slightly lower quality<br>✗ Need GPU for scale</p>
+                    </div>
+                </div>
+                
+                <h3>1.2 Chunking Strategies: In Practice</h3>
+                
+                <p>How you chunk documents directly impacts retrieval quality. Here are the most common strategies:</p>
+                
+                <h4>Strategy 1: Fixed-Size Chunking</h4>
+                <div class="code-snippet">
+                    <div class="code-label">Example: 256-token chunks with 50 token overlap</div>
+                    <pre>chunk_size = 256
+overlap = 50
+chunks = sliding_window(document, chunk_size, overlap)</pre>
+                </div>
+                <p><strong>Pros:</strong> Predictable, uniform, easy to implement<br>
+                <strong>Cons:</strong> May break sentences, loses context at boundaries<br>
+                <strong>Best for:</strong> Long documents, technical content</p>
+                
+                <h4>Strategy 2: Semantic Chunking</h4>
+                <div class="code-snippet">
+                    <div class="code-label">Example: Split by sentences, then group semantically</div>
+                    <pre>sentences = split_by_sentence(document)
+chunks = []
+current_chunk = []
+for sentence in sentences:
+    if len(current_chunk) < max_sentences:
+        current_chunk.append(sentence)
+    else:
+        chunks.append(current_chunk)
+        current_chunk = [sentence]</pre>
+                </div>
+                <p><strong>Pros:</strong> Preserves semantic meaning, better context<br>
+                <strong>Cons:</strong> Variable chunk sizes, more complex<br>
+                <strong>Best for:</strong> Dense narrative text, stories</p>
+                
+                <h4>Strategy 3: Hierarchical Chunking</h4>
+                <div class="code-snippet">
+                    <div class="code-label">Example: Structure-aware chunking</div>
+                    <pre>chunks = []
+for section in document.sections:
+    for subsection in section.subsections:
+        chunks.append({
+            'content': subsection.text,
+            'metadata': {
+                'section': section.title,
+                'subsection': subsection.title
+            }
+        })</pre>
+                </div>
+                <p><strong>Pros:</strong> Preserves document structure, excellent metadata<br>
+                <strong>Cons:</strong> Requires parsing document structure<br>
+                <strong>Best for:</strong> Structured documents (guides, APIs, policies)</p>
+                
+                <div class="key-takeaway">
+                    <div class="key-takeaway-title">💡 Best Practice: Hybrid Approach</div>
+                    <p>Combine multiple strategies: Use hierarchical structure when available, semantic grouping within sections, and fixed-size fallback for long sections.</p>
+                </div>
+                
+                <h3>1.3 Vector Databases: Storage & Retrieval</h3>
+                
+                <p>Vector databases store embeddings and enable fast similarity search. Let's compare popular options:</p>
+                
+                <table class="comparison-table">
+                    <tr>
+                        <th>Database</th>
+                        <th>Type</th>
+                        <th>Scalability</th>
+                        <th>Setup</th>
+                        <th>Best For</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Weaviate</strong></td>
+                        <td>Open-source</td>
+                        <td>Large scale</td>
+                        <td>Medium</td>
+                        <td>Production systems</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Pinecone</strong></td>
+                        <td>Managed cloud</td>
+                        <td>Large scale</td>
+                        <td>Easy</td>
+                        <td>Quick deployment</td>
+                    </tr>
+                    <tr>
+                        <td><strong>FAISS (Facebook AI)</strong></td>
+                        <td>Open-source</td>
+                        <td>Very large</td>
+                        <td>Medium</td>
+                        <td>Billions of vectors</td>
+                    </tr>
+                    <tr>
+                        <td><strong>ChromaDB</strong></td>
+                        <td>Open-source</td>
+                        <td>Small-medium</td>
+                        <td>Very Easy</td>
+                        <td>Development, prototyping</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Milvus</strong></td>
+                        <td>Open-source</td>
+                        <td>Large scale</td>
+                        <td>Medium</td>
+                        <td>Enterprise deployments</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Postgres + pgvector</strong></td>
+                        <td>Open-source</td>
+                        <td>Medium</td>
+                        <td>Easy</td>
+                        <td>Existing Postgres users</td>
+                    </tr>
+                </table>
+                
+                <h3>Key Considerations When Choosing</h3>
+                <ul>
+                    <li><strong>Scale:</strong> How many vectors? 1K, 1M, or 1B+?</li>
+                    <li><strong>Latency:</strong> How fast do you need results? (ms vs seconds)</li>
+                    <li><strong>Metadata:</strong> Do you need to filter by metadata? (date, category, etc.)</li>
+                    <li><strong>Infrastructure:</strong> Cloud-managed or self-hosted?</li>
+                    <li><strong>Cost:</strong> Pay-as-you-go or fixed infrastructure?</li>
+                    <li><strong>Integration:</strong> Does it work with your embedding model?</li>
+                </ul>
+                
+                <div class="tip">
+                    <strong>💡 Tip:</strong> For development/prototyping, use ChromaDB (easiest). For production, evaluate based on your scale and latency requirements.
+                </div>
+            </div>
+            
+            <!-- SECTION 2: GENERATION COMPONENT -->
+            <div class="section">
+                <h2><span class="section-icon">💬</span>The Generation Component</h2>
+                
+                <p>The generation component uses an LLM to create answers based on retrieved context. This involves LLM selection, prompt engineering, and context management.</p>
+                
+                <h3>2.1 Choosing Your LLM</h3>
+                
+                <table class="comparison-table">
+                    <tr>
+                        <th>Model</th>
+                        <th>Type</th>
+                        <th>Quality</th>
+                        <th>Speed</th>
+                        <th>Cost</th>
+                        <th>Best For</th>
+                    </tr>
+                    <tr>
+                        <td><strong>GPT-4 Turbo</strong></td>
+                        <td>Proprietary</td>
+                        <td>⭐⭐⭐⭐⭐⭐</td>
+                        <td>Medium</td>
+                        <td>$$$</td>
+                        <td>Complex reasoning, high accuracy</td>
+                    </tr>
+                    <tr>
+                        <td><strong>GPT-3.5 Turbo</strong></td>
+                        <td>Proprietary</td>
+                        <td>⭐⭐⭐⭐⭐</td>
+                        <td>Fast</td>
+                        <td>$$</td>
+                        <td>Most use cases, good balance</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Claude 3 (Anthropic)</strong></td>
+                        <td>Proprietary</td>
+                        <td>⭐⭐⭐⭐⭐⭐</td>
+                        <td>Medium</td>
+                        <td>$$</td>
+                        <td>Long context, reasoning</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Llama 2 (Meta)</strong></td>
+                        <td>Open-source</td>
+                        <td>⭐⭐⭐⭐</td>
+                        <td>Depends on infra</td>
+                        <td>Free</td>
+                        <td>Privacy-sensitive, on-device</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mistral</strong></td>
+                        <td>Open-source</td>
+                        <td>⭐⭐⭐⭐</td>
+                        <td>Fast</td>
+                        <td>Free</td>
+                        <td>Efficient, cost-effective</td>
+                    </tr>
+                </table>
+                
+                <h3>2.2 Prompt Engineering for RAG</h3>
+                
+                <p>The prompt you send to the LLM determines output quality. Here's a framework:</p>
+                
+                <h4>Basic RAG Prompt Structure</h4>
+                <div class="code-snippet">
+                    <div class="code-label">Example RAG Prompt Template</div>
+                    <pre>You are a helpful assistant for [domain].
+
+Use the following context to answer the question. If you cannot find
+the answer in the context, say "I don't have this information."
+
+Context:
+{retrieved_documents}
+
+Question: {user_question}
+
+Answer:</pre>
+                </div>
+                
+                <h4>Advanced: Few-Shot Prompting</h4>
+                <div class="code-snippet">
+                    <div class="code-label">Example with Few-Shot Examples</div>
+                    <pre>You are a helpful assistant for [domain].
+
+Examples:
+Q: [example question 1]
+A: [example answer 1]
+
+Q: [example question 2]
+A: [example answer 2]
+
+Now answer the following question using the context:
+
+Context:
+{retrieved_documents}
+
+Question: {user_question}
+
+Answer:</pre>
+                </div>
+                
+                <h3>Best Practices for Prompt Engineering</h3>
+                
+                <ul>
+                    <li><strong>Be Explicit:</strong> Tell the model exactly what role it plays</li>
+                    <li><strong>Bound the Context:</strong> Clearly delimit retrieved documents</li>
+                    <li><strong>Give Instructions:</strong> What to do if information is missing</li>
+                    <li><strong>Ask for Citations:</strong> "Cite the source for each claim"</li>
+                    <li><strong>Format Specification:</strong> "Return answer as bullet points" or JSON</li>
+                    <li><strong>Handle Edge Cases:</strong> What if context is contradictory?</li>
+                </ul>
+                
+                <h4>Advanced: Temperature and Parameters</h4>
+                <div class="code-snippet">
+                    <div class="code-label">LLM Parameters for RAG</div>
+                    <pre># For factual RAG tasks
+temperature = 0.0  # No randomness, deterministic
+max_tokens = 500   # Limit length
+top_p = 1.0        # Full diversity (with low temp)</pre>
+                </div>
+                
+                <h3>2.3 Context Window Management</h3>
+                
+                <p>LLMs have token limits. You need to fit query + context + answer within the limit.</p>
+                
+                <div class="workflow-box">
+                    📊 Context Window Calculation:<br><br>
+                    Max Tokens - Reserved for Answer - Query Tokens - Prompt Overhead = Available for Context<br><br>
+                    Example: 4096 tokens limit<br>
+                    4096 - 500 (answer) - 50 (query) - 200 (overhead) = <strong>3346 tokens for context</strong>
+                </div>
+                
+                <h3>Context Optimization Strategies</h3>
+                
+                <ul>
+                    <li><strong>Retrieve fewer documents but higher quality:</strong> Top-3 high-confidence vs Top-10 mixed</li>
+                    <li><strong>Re-rank results:</strong> Use a separate reranker model to pick best docs</li>
+                    <li><strong>Summarize context:</strong> Compress retrieved docs before passing to LLM</li>
+                    <li><strong>Chunk size optimization:</strong> Smaller chunks = more fit in context window</li>
+                </ul>
+            </div>
+            
+            <!-- SECTION 3: RETRIEVAL OPTIMIZATION -->
+            <div class="section">
+                <h2><span class="section-icon">🚀</span>Advanced Retrieval Techniques</h2>
+                
+                <h3>3.1 Re-Ranking: Better Results</h3>
+                
+                <p>Initial retrieval might get rough candidates. Re-ranking refines the results.</p>
+                
+                <div class="diagram">
+                    <div class="diagram-title">Re-Ranking Pipeline</div>
+                    <div class="flow-chart">
+                        <div class="flow-box">🔍 Retrieve Top-100</div>
+                        <div class="arrow">→</div>
+                        <div class="flow-box">🏆 Re-rank Top-10</div>
+                        <div class="arrow">→</div>
+                        <div class="flow-box">✅ Use Top-3</div>
+                    </div>
+                </div>
+                
+                <h4>Re-ranking Models</h4>
+                <ul>
+                    <li><strong>Cross-encoders:</strong> Compare query+document directly (slow but accurate)</li>
+                    <li><strong>LLM-based:</strong> Use LLM to score relevance (expensive but very accurate)</li>
+                    <li><strong>Learning-to-rank:</strong> Trained on relevance data (fastest if available)</li>
+                </ul>
+                
+                <h3>3.2 Hybrid Search: Best of Both Worlds</h3>
+                
+                <p>Combine keyword search (BM25) with semantic search (embeddings).</p>
+                
+                <div class="code-snippet">
+                    <div class="code-label">Hybrid Search Strategy</div>
+                    <pre>results_semantic = vector_db.search(query_embedding, k=10)
+results_keyword = bm25_index.search(query_text, k=10)
+
+# Combine and deduplicate
+combined = deduplicate_and_merge(
+    results_semantic, 
+    results_keyword,
+    weights={'semantic': 0.7, 'keyword': 0.3}
+)
+
+top_results = combined[:5]</pre>
+                </div>
+                
+                <p><strong>Why it works:</strong></p>
+                <ul>
+                    <li>Semantic: Finds conceptually related documents</li>
+                    <li>Keyword: Catches exact matches</li>
+                    <li>Together: Best of both approaches</li>
+                </ul>
+                
+                <h3>3.3 Metadata Filtering</h3>
+                
+                <p>Filter by metadata before/after retrieval to improve quality and privacy.</p>
+                
+                <div class="code-snippet">
+                    <div class="code-label">Metadata Filtering Example</div>
+                    <pre>results = vector_db.search(
+    query=query_embedding,
+    filters={
+        'date': {'$gte': '2024-01-01'},  # After this date
+        'category': {'$in': ['technical', 'support']},
+        'source': {'$ne': 'archived'}    # Exclude archived
+    },
+    k=5
+)</pre>
+                </div>
+                
+                <h3>3.4 Query Expansion & Decomposition</h3>
+                
+                <p>Improve retrieval by expanding or rewriting queries.</p>
+                
+                <h4>Query Expansion</h4>
+                <div class="code-snippet">
+                    <div class="code-label">Generate multiple queries to improve recall</div>
+                    <pre>original_query = "How do I fix WiFi issues?"
+
+expanded_queries = llm.generate_queries(original_query)
+# Results: [
+#   "WiFi connection troubleshooting",
+#   "Network connectivity problems",
+#   "Wireless router problems",
+#   "Internet connection not working"
+# ]
+
+# Search with all expanded queries
+for q in expanded_queries:
+    results.extend(vector_db.search(q))</pre>
+                </div>
+                
+                <h4>Query Decomposition</h4>
+                <div class="code-snippet">
+                    <div class="code-label">Break complex queries into sub-queries</div>
+                    <pre>complex_query = "What are the pricing tiers and how do they compare?"
+
+sub_queries = llm.decompose_query(complex_query)
+# Results: [
+#   "pricing tiers",
+#   "pricing comparison",
+#   "features per tier"
+# ]
+
+# Retrieve for each sub-query
+context = {}
+for sq in sub_queries:
+    context[sq] = vector_db.search(sq, k=3)</pre>
+                </div>
+            </div>
+            
+            <!-- SECTION 4: END-TO-END WORKFLOW -->
+            <div class="section">
+                <h2><span class="section-icon">🔄</span>Complete RAG Workflow: Technical Flow</h2>
+                
+                <h3>Step-by-Step: From Documents to Answers</h3>
+                
+                <h4>Phase 1: Indexing (One-time setup)</h4>
+                <div class="code-snippet">
+                    <div class="code-label">Pseudocode: Indexing Pipeline</div>
+                    <pre>documents = load_documents("./data/")
+
+# Step 1: Chunking
+chunks = []
+for doc in documents:
+    doc_chunks = chunk_document(
+        doc, 
+        chunk_size=256,
+        overlap=50
+    )
+    chunks.extend(doc_chunks)
+
+# Step 2: Embedding
+embeddings = embedding_model.encode(
+    [chunk.text for chunk in chunks],
+    batch_size=32
+)
+
+# Step 3: Store in Vector DB
+vector_db.add(
+    embeddings=embeddings,
+    metadatas=[chunk.metadata for chunk in chunks],
+    documents=[chunk.text for chunk in chunks]
+)
+
+print(f"✅ Indexed {len(chunks)} chunks")</pre>
+                </div>
+                
+                <h4>Phase 2: Query Processing (Per request)</h4>
+                <div class="code-snippet">
+                    <div class="code-label">Pseudocode: Query Pipeline</div>
+                    <pre>user_query = "How do I reset my password?"
+
+# Step 1: Embed query
+query_embedding = embedding_model.encode(user_query)
+
+# Step 2: Retrieve from vector DB
+retrieved = vector_db.search(
+    query_embedding,
+    k=5,
+    filters={'category': 'support'}
+)
+
+# Step 3: Re-rank (optional)
+reranked = reranker.rerank(user_query, retrieved, k=3)
+
+# Step 4: Build context
+context = "\n".join([
+    f"- {doc.text}" 
+    for doc in reranked
+])
+
+# Step 5: Generate answer
+answer = llm.generate(
+    prompt=f"""
+    Answer the question based on context:
+    
+    Context:
+    {context}
+    
+    Question: {user_query}
+    """,
+    temperature=0.0,
+    max_tokens=500
+)
+
+return {
+    'answer': answer,
+    'sources': reranked,
+    'confidence': reranked[0].similarity_score
+}</pre>
+                </div>
+                
+                <h3>Monitoring & Evaluation</h3>
+                
+                <p>Track these metrics to ensure your RAG system is working well:</p>
+                
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <strong>Retrieval Quality</strong>
+                        <p>• Precision@K<br>• Recall@K<br>• MRR (Mean Reciprocal Rank)<br>• NDCG</p>
+                    </div>
+                    <div class="feature-item">
+                        <strong>Generation Quality</strong>
+                        <p>• BLEU/ROUGE scores<br>• Semantic similarity<br>• Factuality verification<br>• Human evaluation</p>
+                    </div>
+                    <div class="feature-item">
+                        <strong>System Performance</strong>
+                        <p>• Latency (p50, p95)<br>• Throughput (queries/sec)<br>• Cost per query<br>• Error rates</p>
+                    </div>
+                    <div class="feature-item">
+                        <strong>User Metrics</strong>
+                        <p>• User satisfaction<br>• Thumbs up/down ratio<br>• Escalation rate<br>• Retry rate</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SECTION 5: PRODUCTION CONSIDERATIONS -->
+            <div class="section">
+                <h2><span class="section-icon">⚙️</span>Production Deployment</h2>
+                
+                <h3>5.1 Caching Strategy</h3>
+                
+                <p>Cache to reduce latency and cost:</p>
+                
+                <ul>
+                    <li><strong>Query caching:</strong> Store results for identical queries</li>
+                    <li><strong>Embedding caching:</strong> Pre-compute common queries</li>
+                    <li><strong>LLM output caching:</strong> Cache frequent responses</li>
+                </ul>
+                
+                <h3>5.2 Error Handling</h3>
+                
+                <div class="warning">
+                    <strong>⚠️ Common Failure Modes:</strong><br>
+                    • No relevant documents found<br>
+                    • LLM token limit exceeded<br>
+                    • Vector DB connection timeout<br>
+                    • Embedding model failure<br>
+                    • LLM rate limiting<br>
+                    • Hallucination despite context
+                </div>
+                
+                <h3>5.3 Scalability</h3>
+                
+                <ul>
+                    <li><strong>Horizontal scaling:</strong> Multiple retrieval workers</li>
+                    <li><strong>Batch processing:</strong> Process queries in batches</li>
+                    <li><strong>Async operations:</strong> Non-blocking retrieval + generation</li>
+                    <li><strong>Load balancing:</strong> Distribute across servers</li>
+                </ul>
+                
+                <h3>5.4 Security & Privacy</h3>
+                
+                <ul>
+                    <li><strong>Data encryption:</strong> At rest and in transit</li>
+                    <li><strong>Access control:</strong> Who can query what documents?</li>
+                    <li><strong>Privacy regulations:</strong> GDPR, HIPAA compliance</li>
+                    <li><strong>Audit logging:</strong> Track all queries and answers</li>
+                </ul>
+            </div>
+            
+            <!-- SECTION 6: KEY TAKEAWAYS -->
+            <div class="section">
+                <h2><span class="section-icon">🎓</span>Hour 2 Key Takeaways</h2>
+                
+                <div class="key-takeaway">
+                    <div class="key-takeaway-title">1. Embedding Model Choice Matters</div>
+                    <p>Start with open-source (Sentence-Transformers) for cost/privacy. Upgrade to API models for higher quality.</p>
+                </div>
+                
+                <div class="key-takeaway">
+                    <div class="key-takeaway-title">2. Chunking Strategy is Critical</div>
+                    <p>Match chunking to your document type. Use hybrid: hierarchical + semantic + fixed-size.</p>
+                </div>
+                
+                <div class="key-takeaway">
+                    <div class="key-takeaway-title">3. Vector DB Choice is Infrastructure</div>
+                    <p>Development: ChromaDB. Production: Weaviate/Pinecone. Scale: FAISS/Milvus.</p>
+                </div>
+                
+                <div class="key-takeaway">
+                    <div class="key-takeaway-title">4. LLM Selection Balances Quality vs Cost</div>
+                    <p>GPT-4 for highest quality. GPT-3.5 for best balance. Llama for privacy/cost.</p>
+                </div>
+                
+                <div class="key-takeaway">
+                    <div class="key-takeaway-title">5. Prompt Engineering Enables Quality</div>
+                    <p>Clear role, explicit instructions, examples, and formatting specification.</p>
+                </div>
+                
+                <div class="key-takeaway">
+                    <div class="key-takeaway-title">6. Retrieval Quality is Foundational</div>
+                    <p>Use re-ranking, hybrid search, and metadata filtering to maximize retrieval quality.</p>
+                </div>
+                
+                <div class="key-takeaway">
+                    <div class="key-takeaway-title">7. Monitor from Day One</div>
+                    <p>Track retrieval quality, generation quality, and user satisfaction. Iterate continuously.</p>
+                </div>
+            </div>
+            
+        </div>
+        
+        <footer>
+            <p>Hour 2: Technical Deep Dive into RAG | Text RAG Class 2026</p>
+            <p>📚 Next: Hour 3 - Advanced RAG Patterns & Production Optimization</p>
+        </footer>
+    </div>
+</body>
+</html>

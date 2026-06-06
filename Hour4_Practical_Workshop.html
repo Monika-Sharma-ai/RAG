@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hour 4: Practical Workshop - Building a RAG System End-to-End</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .content {
+            padding: 50px;
+            line-height: 1.8;
+        }
+        .section {
+            margin-bottom: 50px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        .section h3 {
+            color: #764ba2;
+            margin-top: 20px;
+            margin-bottom: 15px;
+        }
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+        .step {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 4px solid #4caf50;
+        }
+        .step-num {
+            display: inline-block;
+            background: #4caf50;
+            color: white;
+            width: 35px;
+            height: 35px;
+            line-height: 35px;
+            text-align: center;
+            border-radius: 50%;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+        .timeline-item {
+            padding: 20px;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .timeline-time {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+        }
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        tr:hover { background: #f5f5f5; }
+        .success-box {
+            background: #f1f8f4;
+            border: 2px solid #4caf50;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .tip-box {
+            background: #e3f2fd;
+            border: 2px solid #2196f3;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #e0e0e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔨 Hour 4: Practical Workshop</h1>
+            <p>Building a Complete RAG System End-to-End (Hands-On Project)</p>
+        </div>
+
+        <div class="content">
+
+            <div class="section">
+                <h2>📋 Workshop Overview</h2>
+                <p>In this 60-minute hands-on session, you'll build a <strong>working RAG system from scratch</strong>.</p>
+                <p style="margin-top: 15px;"><strong>Goal:</strong> Transform raw documents → Searchable knowledge base → Question-answering system</p>
+                <p style="margin-top: 15px;"><strong>Deliverable:</strong> A functioning RAG application you can extend for your own use case</p>
+            </div>
+
+            <div class="section">
+                <h2>⏰ Hour 4 Timeline (60 Minutes)</h2>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-time">0:00 - 0:05</div>
+                        <strong>Setup & Data Preparation</strong> - Load sample documents, install libraries
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">0:05 - 0:15</div>
+                        <strong>Indexing Phase</strong> - Chunk documents, generate embeddings, build vector store
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">0:15 - 0:30</div>
+                        <strong>Retrieval Component</strong> - Implement semantic search with testing
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">0:30 - 0:45</div>
+                        <strong>Generation & Integration</strong> - Connect LLM, build RAG pipeline, test end-to-end
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">0:45 - 0:55</div>
+                        <strong>Optimization & Debugging</strong> - Add caching, improve performance, fix issues
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-time">0:55 - 1:00</div>
+                        <strong>Demo & Discussion</strong> - Show your system working, discuss next steps
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🛠️ Part 1: System Architecture</h2>
+                <h3>What We're Building</h3>
+                <div class="code-block">
+                    <pre>
+┌─────────────┐
+│  Documents  │
+│   (PDF)     │
+└──────┬──────┘
+       │
+       ▼
+┌─────────────────────┐
+│  Chunk & Embed      │  ← 5-15 min (offline)
+│  (DocumentChunker)  │
+└──────┬──────────────┘
+       │
+       ▼
+┌─────────────────────┐
+│  Vector Store       │  ← 1 min (setup)
+│  (ChromaDB/FAISS)   │
+└──────┬──────────────┘
+       │
+  ┌────┴────┐
+  │          │
+  ▼          ▼
+Query      Similarity
+  │        Search
+  │          │
+  └────┬─────┘
+       ▼
+┌─────────────────┐
+│  LLM Generate   │  ← 0.5-2 sec (per query)
+│  (GPT/Claude)   │
+└────────┬────────┘
+         │
+         ▼
+      Answer
+                    </pre>
+                </div>
+
+                <h3>Key Components</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th>Purpose</th>
+                            <th>Technology</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Document Loader</strong></td>
+                            <td>Read PDFs, text files</td>
+                            <td>PyPDF2, LangChain</td>
+                            <td>2 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Chunker</strong></td>
+                            <td>Split into processable pieces</td>
+                            <td>Custom or RecursiveCharacterTextSplitter</td>
+                            <td>2 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Embedder</strong></td>
+                            <td>Convert text to vectors</td>
+                            <td>Sentence Transformers</td>
+                            <td>5 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Vector Store</strong></td>
+                            <td>Store & search embeddings</td>
+                            <td>ChromaDB or FAISS</td>
+                            <td>1 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Retriever</strong></td>
+                            <td>Find relevant documents</td>
+                            <td>Semantic search</td>
+                            <td>Testing</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LLM Interface</strong></td>
+                            <td>Call language model</td>
+                            <td>OpenAI API, HuggingFace</td>
+                            <td>2 min</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section">
+                <h2>🚀 Part 2: Step-by-Step Implementation</h2>
+
+                <div class="step">
+                    <span class="step-num">1</span>
+                    <strong>Setup & Import Libraries (2 min)</strong>
+                    <div class="code-block" style="margin-top: 10px;">
+                        <pre>pip install sentence-transformers chromadb openai PyPDF2
+import chromadb
+from sentence_transformers import SentenceTransformer</pre>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <span class="step-num">2</span>
+                    <strong>Load & Prepare Documents (3 min)</strong>
+                    <p style="margin: 10px 0;">Create a sample dataset or use provided files. Format: text or PDF.</p>
+                    <div class="code-block">
+                        <pre>documents = [
+    "Machine learning is...",
+    "Deep learning uses...",
+    "Transformers are..."
+]</pre>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <span class="step-num">3</span>
+                    <strong>Chunk Documents (3 min)</strong>
+                    <p style="margin: 10px 0;">Split into meaningful pieces. Recommended: 256-512 tokens.</p>
+                </div>
+
+                <div class="step">
+                    <span class="step-num">4</span>
+                    <strong>Generate Embeddings (5 min)</strong>
+                    <p style="margin: 10px 0;">Use all-MiniLM-L6-v2 for speed/quality.</p>
+                </div>
+
+                <div class="step">
+                    <span class="step-num">5</span>
+                    <strong>Store in Vector DB (2 min)</strong>
+                    <p style="margin: 10px 0;">Initialize ChromaDB collection and add embeddings with metadata.</p>
+                </div>
+
+                <div class="step">
+                    <span class="step-num">6</span>
+                    <strong>Test Retrieval (3 min)</strong>
+                    <p style="margin: 10px 0;">Try 3-5 test queries, verify results are relevant.</p>
+                </div>
+
+                <div class="step">
+                    <span class="step-num">7</span>
+                    <strong>Integrate LLM (5 min)</strong>
+                    <p style="margin: 10px 0;">Connect to OpenAI/Claude, format context, generate responses.</p>
+                </div>
+
+                <div class="step">
+                    <span class="step-num">8</span>
+                    <strong>Build Complete Pipeline (10 min)</strong>
+                    <p style="margin: 10px 0;">Combine all components: Query → Retrieve → Generate</p>
+                    <div class="code-block">
+                        <pre>def rag_query(query):
+    docs = vector_store.search(query, k=3)
+    context = format_context(docs)
+    answer = llm(context, query)
+    return answer</pre>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <span class="step-num">9</span>
+                    <strong>Test & Debug (8 min)</strong>
+                    <p style="margin: 10px 0;">Test with various queries, check for hallucinations, fix issues.</p>
+                </div>
+
+                <div class="step">
+                    <span class="step-num">10</span>
+                    <strong>Optimize (10 min)</strong>
+                    <p style="margin: 10px 0;">Add caching, measure latency, improve retrieval if needed.</p>
+                </div>
+
+            </div>
+
+            <div class="section">
+                <h2>✅ Success Criteria</h2>
+                <div class="success-box">
+                    <h3 style="margin-top: 0;">Your RAG system should:</h3>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>✓ Load and process documents (any format)</li>
+                        <li>✓ Answer 5+ test queries accurately</li>
+                        <li>✓ Retrieve relevant context documents</li>
+                        <li>✓ Generate coherent responses</li>
+                        <li>✓ Complete queries in <2 seconds</li>
+                        <li>✓ Handle edge cases (no results, contradictions)</li>
+                        <li>✓ Be extensible (easy to add more documents)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>💡 Tips for Success</h2>
+                <div class="tip-box">
+                    <h3 style="margin-top: 0;">🎯 Start Simple</h3>
+                    <p>Use sample documents first, not production data. Get the pipeline working, then optimize.</p>
+                </div>
+                <div class="tip-box">
+                    <h3 style="margin-top: 0;">🔍 Test Early & Often</h3>
+                    <p>After each component, test it works. Don't build whole system then debug.</p>
+                </div>
+                <div class="tip-box">
+                    <h3 style="margin-top: 0;">📊 Measure Everything</h3>
+                    <p>Track latency, retrieval quality, hallucination rate. Data drives decisions.</p>
+                </div>
+                <div class="tip-box">
+                    <h3 style="margin-top: 0;">🛠️ Debug Systematically</h3>
+                    <p>If answers are wrong: check retrieval first (90% of issues), then prompt/LLM.</p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📝 Deliverables</h2>
+                <p><strong>At end of workshop, you'll have:</strong></p>
+                <ul style="margin-left: 20px; margin-top: 15px;">
+                    <li>Working RAG application (Python script or Jupyter notebook)</li>
+                    <li>Sample documents loaded and indexed</li>
+                    <li>Test queries with results</li>
+                    <li>Performance metrics (latency, quality)</li>
+                    <li>Documentation on how to extend it</li>
+                </ul>
+                <p style="margin-top: 20px;"><strong>Optional Extensions:</strong></p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Add web interface (Streamlit)</li>
+                    <li>Implement caching layer</li>
+                    <li>Fine-tune embeddings on your domain</li>
+                    <li>Deploy to production (Docker + cloud)</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>❓ Common Issues & Fixes</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Issue</th>
+                            <th>Cause</th>
+                            <th>Fix</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Wrong answers</td>
+                            <td>Bad retrieval</td>
+                            <td>Check retrieval quality, adjust chunk size, use re-ranking</td>
+                        </tr>
+                        <tr>
+                            <td>Slow responses (>3s)</td>
+                            <td>LLM latency or vector DB slow</td>
+                            <td>Add caching, use faster LLM, check indexing</td>
+                        </tr>
+                        <tr>
+                            <td>Hallucinations</td>
+                            <td>LLM makes up facts</td>
+                            <td>Lower temperature, force citations, verify grounding</td>
+                        </tr>
+                        <tr>
+                            <td>No results found</td>
+                            <td>Query too specific or bad embedding</td>
+                            <td>Lower similarity threshold, expand query with synonyms</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <footer>
+            <p><strong>Hour 4: Practical Workshop Complete!</strong></p>
+            <p>You've built a production-capable RAG system. Next: Hour 5 - Deployment & Scaling</p>
+        </footer>
+    </div>
+</body>
+</html>
